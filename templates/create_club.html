@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Club</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashcreate.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Create a New Club</h2>
+        <form method="post" action="{{ url_for('create_club') }}">
+            <input type="text" name="club_name" placeholder="Club Name" required><br><br>
+            <textarea name="description" placeholder="Club Description (optional)"></textarea><br><br>
+            <button type="submit">Create Club</button>
+        </form>
+        <p><a href="{{ url_for('home') }}">Back to Dashboard</a></p>
+    </div>
+</body>
+</html>

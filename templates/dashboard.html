@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashcreate.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome, {{ username }}!</h2>
+        
+        <p><a href="{{ url_for('create_club') }}" class="btn">Create New Club</a></p>
+
+        <h3>Existing Clubs</h3>
+        {% if clubs %}
+            <ul>
+            {% for club in clubs %}
+                <li>{{ club.name }} - {{ club.description }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No clubs found. Create the first one!</p>
+        {% endif %}
+        
+        <p><a href="{{ url_for('logout') }}">Logout</a></p>
+    </div>
+</body>
+</html>

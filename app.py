@@ -4,7 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 from supabase import create_client, Client
 
-# Load env
+# Load environment variables
 load_dotenv()
 
 app = Flask(__name__)
@@ -20,7 +20,10 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 @app.route("/")
 def home():
     if "user_id" in session:
-        return f"Welcome, {session['username']}! <a href='/logout'>Logout</a>"
+        # Fetch all clubs from the database
+        clubs_result = supabase.table("clubs").select("*").execute()
+        clubs = clubs_result.data
+        return render_template("dashboard.html", username=session["username"], clubs=clubs)
     return redirect(url_for("login"))
 
 @app.route("/login", methods=["GET", "POST"])
@@ -29,7 +32,6 @@ def login():
         username = request.form.get("username")
         password = request.form.get("password")
 
-        # Query Supabase
         result = supabase.table("users").select("*").eq("username", username).execute()
 
         if result.data:
@@ -39,6 +41,7 @@ def login():
                 session["username"] = user["username"]
                 flash("Login successful!", "success")
                 return redirect(url_for("home"))
+        
         flash("Invalid username or password", "danger")
 
     return render_template("login.html")
@@ -49,7 +52,6 @@ def register():
         username = request.form.get("username")
         password = request.form.get("password")
 
-        # Check if user exists
         existing = supabase.table("users").select("*").eq("username", username).execute()
         if existing.data:
             flash("User already exists!", "danger")
@@ -57,7 +59,6 @@ def register():
 
         hashed_pw = generate_password_hash(password)
 
-        # Insert new user
         supabase.table("users").insert({"username": username, "password_hash": hashed_pw}).execute()
 
         flash("Registration successful! Please login.", "success")
@@ -70,6 +71,29 @@ def logout():
     session.clear()
     flash("Logged out!", "info")
     return redirect(url_for("login"))
+
+@app.route("/create-club", methods=["GET", "POST"])
+def create_club():
+    if "user_id" not in session:
+        flash("You must be logged in to create a club.", "danger")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        club_name = request.form.get("club_name")
+        description = request.form.get("description")
+
+        try:
+            supabase.table("clubs").insert({
+                "name": club_name, 
+                "description": description,
+                "created_by": session["user_id"]
+            }).execute()
+            flash("Club created successfully!", "success")
+            return redirect(url_for("home"))
+        except Exception as e:
+            flash(f"Error creating club: {e}", "danger")
+        
+    return render_template("create_club.html")
 
 if __name__ == "__main__":
     app.run(debug=True)
